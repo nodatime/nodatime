@@ -12,6 +12,8 @@
     <PackageTags>date;time;timezone;calendar;nodatime</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
+    <!-- Keep [System.Diagnostics.Contracts.Pure] in metadata (defined as [Conditional("CONTRACTS_FULL")]) -->
+    <DefineConstants>$(DefineConstants);CONTRACTS_FULL</DefineConstants>
   </PropertyGroup>
   
   <ItemGroup>
