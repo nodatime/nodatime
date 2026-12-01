@@ -2,10 +2,10 @@
 // Use of this source code is governed by the Apache License 2.0,
 // as found in the LICENSE.txt file.
 
-using JetBrains.Annotations;
 using NodaTime.Annotations;
 using NodaTime.Utility;
 using System;
+using System.Diagnostics.Contracts;
 using System.Numerics;
 using static NodaTime.NodaConstants;
 
