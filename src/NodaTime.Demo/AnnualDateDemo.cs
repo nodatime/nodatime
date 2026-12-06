@@ -2,6 +2,7 @@
 // Use of this source code is governed by the Apache License 2.0,
 // as found in the LICENSE.txt file.
 
+using System.Globalization;
 using NUnit.Framework;
 namespace NodaTime.Demo;
 
@@ -54,5 +55,15 @@ class AnnualDateDemo
 
         Assert.True(leapYear);
         Assert.False(nonLeapYear);
+    }
+
+    [Test]
+    public void ToStringWithPattern()
+    {
+        var annualDate = new AnnualDate(2, 29);
+
+        var text = Snippet.For(annualDate.ToString("MMMM dd", CultureInfo.InvariantCulture));
+
+        Assert.AreEqual("February 29", text);
     }
 }
