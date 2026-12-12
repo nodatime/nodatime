@@ -116,8 +116,13 @@ public abstract class DateTimeZone : IZoneIntervalMap
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The returned time zone will have an ID of "UTC" if the offset is zero, or "UTC+/-Offset"
-    /// otherwise. In the former case, the returned instance will be equal to <see cref="Utc"/>.
+    /// The returned time zone will have an ID of "UTC" if the offset is zero. Otherwise the ID
+    /// is "UTC" followed by a "+" or "-" sign and the offset, with the hours, minutes and
+    /// seconds (when present) each written as two digits: for example "UTC+01", "UTC-05:30"
+    /// and "UTC+01:02:03". Providers recognize these IDs (along with "UTC") when looking up a
+    /// time zone by ID (see <see cref="IDateTimeZoneProvider.GetZoneOrNull(string)"/>), but a
+    /// single-digit hour such as "UTC+1" is not recognized. In the former case, the returned
+    /// instance will be equal to <see cref="Utc"/>.
     /// </para>
     /// <para>
     /// Note also that this method is not required to return the same <see cref="DateTimeZone"/> instance for
@@ -164,6 +169,11 @@ public abstract class DateTimeZone : IZoneIntervalMap
     /// <para>
     /// This identifies the time zone within the current time zone provider; a different provider may
     /// provide a different time zone with the same ID, or may not provide a time zone with that ID at all.
+    /// </para>
+    /// <para>
+    /// For a fixed-offset time zone created by <see cref="ForOffset"/>, the ID is "UTC" for a zero
+    /// offset, or "UTC" followed by a signed offset with a two-digit hour (for example "UTC+01").
+    /// See <see cref="ForOffset"/> for the exact format.
     /// </para>
     /// </remarks>
     /// <value>The provider's ID for the time zone.</value>
