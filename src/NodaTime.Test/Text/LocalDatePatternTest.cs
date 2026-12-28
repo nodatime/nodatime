@@ -134,6 +134,14 @@ public class LocalDatePatternTest : PatternTestBase<LocalDate>
         // (Less of an issue since yy became "year of era")
         new Data(-94, 7, 3) { Pattern = "yy M d", Text = "95 7 3" },
         new Data(-93, 7, 3) { Pattern = "yy M d", Text = "94 7 3" },
+        // Cultures provide at most 13 month names; months without a name are formatted as unpadded numbers.
+        new Data(1740, 13, 3, CalendarSystem.Coptic) { Pattern = "uuuu MMMM dd", Text = "1740 13 03" },
+        new Data(180, 13, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 13 03" },
+        new Data(180, 14, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 14 03" },
+        new Data(180, 14, 3, CalendarSystem.Badi) { Pattern = "uuuu MMM dd", Text = "0180 14 03" },
+        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 19 03" },
+        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 19 03", Culture = Cultures.GenitiveNameTestCulture },
+        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMM", Text = "0180 19", Culture = Cultures.GenitiveNameTestCulture },
     };
 
     internal static Data[] FormatAndParseData = {
@@ -275,6 +283,25 @@ public class LocalDatePatternTest : PatternTestBase<LocalDate>
         {
             var pattern = LocalDatePattern.CreateWithCurrentCulture("d");
             Assert.AreEqual("2017-08-23", pattern.Format(date));
+        }
+    }
+
+    [Test]
+    public void WithCalendar_TemplateMonthWithoutName()
+    {
+        // The default template value is in month 16 of the Badi calendar.
+        var pattern = LocalDatePattern.CreateWithInvariantCulture("uuuu MMMM dd").WithCalendar(CalendarSystem.Badi);
+        var value = pattern.Parse("0180 January 03").Value;
+        Assert.AreEqual(new LocalDate(180, 1, 3, CalendarSystem.Badi), value);
+    }
+
+    [Test]
+    public void ToString_MonthWithoutName()
+    {
+        var date = new LocalDate(180, 14, 3, CalendarSystem.Badi);
+        using (CultureSaver.SetCultures(CultureInfo.InvariantCulture))
+        {
+            Assert.AreEqual("Saturday, 03 14 0180", date.ToString());
         }
     }
 

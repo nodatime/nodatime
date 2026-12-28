@@ -107,6 +107,9 @@ public class YearMonthPatternTest : PatternTestBase<YearMonth>
         // (Less of an issue since yy became "year of era")
         new Data(-94, 7) { Pattern = "yy M", Text = "95 7" },
         new Data(-93, 7) { Pattern = "yy M", Text = "94 7" },
+        // Months without a name in the culture
+        new Data(180, 14, CalendarSystem.Badi) { Pattern = "uuuu MMMM", Text = "0180 14" },
+        new Data(180, 19, CalendarSystem.Badi) { Pattern = "uuuu MMM", Text = "0180 19" },
     };
 
     internal static Data[] FormatAndParseData = {
