@@ -28,6 +28,27 @@ public class TimeZoneDemo
     }
 
     [Test]
+    public void MapLocalAcrossClockChanges()
+    {
+        DateTimeZone london = DateTimeZoneProviders.Tzdb["Europe/London"];
+
+        // When the clocks go back, the same reading on the clock identifies two different instants.
+        ZoneLocalMapping repeated = Snippet.For(london.MapLocal(new LocalDateTime(2024, 10, 27, 1, 30)));
+        Assert.AreEqual(2, repeated.Count);
+        Assert.AreEqual(Instant.FromUtc(2024, 10, 27, 0, 30), repeated.First().ToInstant());
+        Assert.AreEqual(Instant.FromUtc(2024, 10, 27, 1, 30), repeated.Last().ToInstant());
+
+        // When the clocks go forward, there is no instant for 01:30 on that date.
+        ZoneLocalMapping skipped = london.MapLocal(new LocalDateTime(2024, 3, 31, 1, 30));
+        Assert.AreEqual(0, skipped.Count);
+
+        // The next day, 01:30 occurs just once, with the summer offset.
+        ZoneLocalMapping unique = london.MapLocal(new LocalDateTime(2024, 4, 1, 1, 30));
+        Assert.AreEqual(1, unique.Count);
+        Assert.AreEqual(Instant.FromUtc(2024, 4, 1, 0, 30), unique.Single().ToInstant());
+    }
+
+    [Test]
     public void ZoneInterval()
     {
         DateTimeZone london = DateTimeZoneProviders.Tzdb["Europe/London"];
