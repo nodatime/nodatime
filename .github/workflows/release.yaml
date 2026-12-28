@@ -6,7 +6,16 @@ on:
 
 jobs:
 
+  test:
+    uses: ./.github/workflows/build.yaml
+    with:
+      include-slow-tests: true
+      upload-coverage: false
+
+  # Separate from the matrix, so that packages are only built and pushed once.
   release:
+    needs: test
+
     runs-on: ubuntu-latest
     env:
       DOTNET_NOLOGO: true
@@ -18,20 +27,13 @@ jobs:
         submodules: true
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          8.0.x
-          10.0.x
-          11.0.x
+      uses: ./.github/actions/setup-dotnet
 
-    - name: Build and test
+    - name: Pack
       run: |
-        build/ci.sh
-        dotnet test -c Release -f net8.0 --filter TestCategory=Slow src/NodaTime.Test
         mkdir nuget
         dotnet pack -c Release -o ./nuget src/NodaTime
-        dotnet pack -c Release -o ./nuget src/NodaTime.Test
+        dotnet pack -c Release -o ./nuget src/NodaTime.Testing
 
     - name: Push to NuGet
       run: |

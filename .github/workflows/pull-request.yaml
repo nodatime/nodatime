@@ -5,30 +5,9 @@ on: [pull_request]
 jobs:
 
   build:
-    runs-on: ubuntu-latest
-    env:
-      DOTNET_NOLOGO: true
-
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        submodules: true
-
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v6
-      with:
-        dotnet-version: |
-          8.0.x
-          10.0.x
-          11.0.x
-
-    - name: Build and test
-      run: |
-        build/ci.sh
-
-    - name: Upload coverage reports
-      uses: codecov/codecov-action@v7
-      env:
-        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      with:
-        directory: coverage
+    uses: ./.github/workflows/build.yaml
+    with:
+      include-slow-tests: false
+      upload-coverage: true
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

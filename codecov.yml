@@ -1,0 +1,7 @@
+codecov:
+  notify:
+    # Coverage is uploaded once per OS.
+    # Wait for all of the uploads before reporting a status, as otherwise code which is only
+    # tested on one OS (e.g. .NET Framework on Windows) looks uncovered until the last one arrives.
+    # This must match the number of OSes in the matrix in .github/workflows/build.yaml.
+    after_n_builds: 2

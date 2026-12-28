@@ -6,6 +6,7 @@ using ApprovalTests;
 using ApprovalTests.Reporters;
 using NodaTime.Calendars;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -24,7 +25,7 @@ public class XmlSchemaTest
     public void XmlSchema()
     {
         var xml = GetXmlSchemaString(NodaTimeXmlSchema);
-        Approvals.VerifyWithExtension(xml, "xml");
+        Approvals.Verify(new RuntimeSpecificXmlWriter(xml));
     }
 
     [Test]
@@ -34,7 +35,7 @@ public class XmlSchemaTest
         namespaceManager.AddNamespace(NodaTimeXmlNamespace.Name, NodaTimeXmlNamespace.Namespace);
         var xmlSchema = GetXmlSchema<NodaTimeObject>();
         var xml = GetXmlSchemaString(xmlSchema, namespaceManager);
-        Approvals.VerifyWithExtension(xml, "xml");
+        Approvals.Verify(new RuntimeSpecificXmlWriter(xml));
     }
 
     [Test]
@@ -272,6 +273,20 @@ public class XmlSchemaTest
         public PeriodBuilder MyPeriodBuilder { get; set; } = new PeriodBuilder();
         public YearMonth MyYearMonth { get; set; }
         public ZonedDateTime MyZonedDateTime { get; set; }
+    }
+
+    /// <summary>
+    /// Includes the runtime version in the name of the "received" file,
+    /// to isolate parallel tests on different frameworks
+    /// </summary>
+    private class RuntimeSpecificXmlWriter : ApprovalTextWriter
+    {
+        internal RuntimeSpecificXmlWriter(string xml) : base(xml, "xml")
+        {
+        }
+
+        public override string GetReceivedFilename(string basename) =>
+            base.GetReceivedFilename($"{basename}.{Environment.Version}");
     }
 
     private static void AssertValidSerializedNodaTimeObject(NodaTimeObject value)
