@@ -1,0 +1,48 @@
+name: Build and test
+
+# Shared by the other workflows, so that they all build and test in the same way.
+on:
+  workflow_call:
+    inputs:
+      include-slow-tests:
+        type: boolean
+        required: true
+      upload-coverage:
+        type: boolean
+        required: true
+    secrets:
+      CODECOV_TOKEN:
+        required: false
+
+jobs:
+
+  build:
+    name: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      DOTNET_NOLOGO: true
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: true
+
+    - name: Setup .NET
+      uses: ./.github/actions/setup-dotnet
+
+    - name: Build and test
+      # On Windows, this is Git Bash
+      shell: bash
+      run: build/ci.sh ${{ inputs.include-slow-tests && '--include-slow-tests' || '' }}
+
+    - name: Upload coverage reports
+      if: inputs.upload-coverage
+      uses: codecov/codecov-action@v7
+      env:
+        CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+      with:
+        directory: coverage
