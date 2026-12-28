@@ -134,14 +134,14 @@ public class LocalDatePatternTest : PatternTestBase<LocalDate>
         // (Less of an issue since yy became "year of era")
         new Data(-94, 7, 3) { Pattern = "yy M d", Text = "95 7 3" },
         new Data(-93, 7, 3) { Pattern = "yy M d", Text = "94 7 3" },
-        // Cultures provide at most 13 month names; later months are formatted as an empty string, like an unnamed 13th month.
-        new Data(1740, 13, 3, CalendarSystem.Coptic) { Pattern = "uuuu MMMM dd", Text = "1740  03" },
-        new Data(180, 13, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180  03" },
-        new Data(180, 14, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180  03" },
-        new Data(180, 14, 3, CalendarSystem.Badi) { Pattern = "uuuu MMM dd", Text = "0180  03" },
-        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180  03" },
-        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180  03", Culture = Cultures.GenitiveNameTestCulture },
-        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMM", Text = "0180 ", Culture = Cultures.GenitiveNameTestCulture },
+        // Cultures provide at most 13 month names; months without a name are formatted as unpadded numbers.
+        new Data(1740, 13, 3, CalendarSystem.Coptic) { Pattern = "uuuu MMMM dd", Text = "1740 13 03" },
+        new Data(180, 13, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 13 03" },
+        new Data(180, 14, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 14 03" },
+        new Data(180, 14, 3, CalendarSystem.Badi) { Pattern = "uuuu MMM dd", Text = "0180 14 03" },
+        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 19 03" },
+        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMMM dd", Text = "0180 19 03", Culture = Cultures.GenitiveNameTestCulture },
+        new Data(180, 19, 3, CalendarSystem.Badi) { Pattern = "uuuu MMM", Text = "0180 19", Culture = Cultures.GenitiveNameTestCulture },
     };
 
     internal static Data[] FormatAndParseData = {
@@ -301,7 +301,7 @@ public class LocalDatePatternTest : PatternTestBase<LocalDate>
         var date = new LocalDate(180, 14, 3, CalendarSystem.Badi);
         using (CultureSaver.SetCultures(CultureInfo.InvariantCulture))
         {
-            Assert.AreEqual("Saturday, 03  0180", date.ToString());
+            Assert.AreEqual("Saturday, 03 14 0180", date.ToString());
         }
     }
 
